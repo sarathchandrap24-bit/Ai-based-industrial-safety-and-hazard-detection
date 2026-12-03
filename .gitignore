@@ -1,0 +1,8 @@
+IOTA/venv/
+IOTA/dataset_v2/
+IOTA/train/
+IOTA/valid/
+IOTA/test/
+IOTA/enroll/
+__pycache__/
+*.pyc

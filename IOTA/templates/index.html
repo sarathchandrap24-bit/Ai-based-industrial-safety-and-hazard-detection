@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOTA Industrial Safety &bull; App</title>
+    <style>
+        :root {
+            /* Palette: Light Cream, Light Gold, Clean White */
+            --bg-app: #f7f5ee;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #fcfbf8;
+            --bg-track: #eae5d8;
+            --border-light: #ece7db;
+            --border-gold: #dfcca2;
+            --gold-primary: #b68b36;
+            --gold-accent: #d8b257;
+            --gold-soft: rgba(216, 178, 87, 0.12);
+            --gold-glow: rgba(216, 178, 87, 0.28);
+            --gold-gradient: linear-gradient(135deg, #dfba60 0%, #c4993a 100%);
+            --gold-pill-gradient: linear-gradient(180deg, #fdfbf7 0%, #f6edd9 100%);
+            
+            --text-title: #1f1b16;
+            --text-body: #49443e;
+            --text-muted: #8a8377;
+
+            /* Alert Colors tailored for warm cream theme */
+            --safe: #0d8262;
+            --safe-bg: #eaf6f1;
+            --safe-border: #b8e4d4;
+            --warn: #c27803;
+            --warn-bg: #fdf5e7;
+            --warn-border: #f8dab1;
+            --danger: #cf222e;
+            --danger-bg: #fdf2f2;
+            --danger-border: #f5b8b8;
+            --danger-glow: rgba(207, 34, 46, 0.2);
+
+            --shadow-subtle: 0 2px 10px rgba(110, 95, 70, 0.05);
+            --shadow-card: 0 8px 24px rgba(110, 95, 70, 0.07), 0 1px 3px rgba(0, 0, 0, 0.03);
+            --shadow-hover: 0 12px 32px rgba(110, 95, 70, 0.11), 0 2px 6px rgba(0, 0, 0, 0.04);
+            --radius-pill: 999px;
+            --radius-card: 20px;
+            --radius-inner: 14px;
+            --radius-sm: 8px;
+            --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-app);
+            color: var(--text-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(223, 186, 96, 0.07) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(223, 186, 96, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* ----- APP HEADER ----- */
+        header {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 12px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 12px rgba(140, 120, 80, 0.04);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--gold-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 17px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px var(--gold-glow);
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-title);
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-text h1 span {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            background: var(--gold-soft);
+            color: var(--gold-primary);
+            border: 1px solid var(--border-gold);
+            text-transform: uppercase;
+        }
+
+        .brand-text .tagline {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-light);
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-body);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .dot-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--safe);
+            box-shadow: 0 0 0 0 rgba(13, 130, 98, 0.4);
+            animation: pulse-ring-safe 2s infinite;
+        }
+
+        .dot-pulse.offline {
+            background: var(--warn);
+            animation: none;
+            box-shadow: none;
+        }
+
+        .global-threat-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            background: var(--safe-bg);
+            border: 1px solid var(--safe-border);
+            color: var(--safe);
+            transition: var(--transition);
+        }
+
+        .global-threat-pill.danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger);
+            animation: pulse-danger 1.5s infinite;
+        }
+
+        .clock-badge {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-light);
+        }
+
+        /* ----- APP SEGMENTED TAB BAR ----- */
+        .app-tab-nav {
+            display: flex;
+            justify-content: center;
+            padding: 16px 20px 0 20px;
+        }
+
+        .segmented-control {
+            background: #ede8dc;
+            padding: 5px;
+            border-radius: var(--radius-pill);
+            display: inline-flex;
+            gap: 4px;
+            border: 1px solid var(--border-light);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .seg-btn {
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 8px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .seg-btn:hover {
+            color: var(--text-title);
+        }
+
+        .seg-btn.active {
+            background: #ffffff;
+            color: var(--gold-primary);
+            box-shadow: 0 2px 10px rgba(120, 95, 45, 0.12), 0 1px 2px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(223, 204, 162, 0.5);
+        }
+
+        .seg-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: var(--radius-pill);
+            background: #ded7c6;
+            color: var(--text-body);
+        }
+
+        .seg-btn.active .seg-badge {
+            background: var(--gold-soft);
+            color: var(--gold-primary);
+        }
+
+        .seg-badge.danger {
+            background: var(--danger) !important;
+            color: #ffffff !important;
+            animation: pulse-ring-danger 1.5s infinite;
+        }
+
+        /* ----- MAIN CONTENT WRAPPER ----- */
+        main {
+            flex: 1;
+            padding: 20px 28px 40px 28px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.22s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ----- WHITE APP CARDS WITH GOLD ACCENTS ----- */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-card);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: var(--border-gold);
+        }
+
+        .card.card-alert {
+            border-color: var(--danger) !important;
+            box-shadow: 0 8px 30px var(--danger-glow) !important;
+            background: #fffdfd !important;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f2ede4;
+        }
+
+        .card-header h2 {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-surface-elevated);
+            color: var(--gold-primary);
+            border: 1px solid var(--border-gold);
+        }
+
+        /* ----- TOP KPI ROW ----- */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-inner);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-subtle);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-2px);
+        }
+
+        .kpi-card.alert {
+            border-color: var(--danger) !important;
+            background: #fffafa !important;
+            box-shadow: 0 4px 18px var(--danger-glow) !important;
+        }
+
+        .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .kpi-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-title);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-footnote {
+            font-size: 12px;
+            color: var(--text-body);
+            font-weight: 500;
+        }
+
+        /* ----- SPLIT LAYOUT ----- */
+        .layout-split {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 22px;
+        }
+
+        /* ----- VIDEO FEED CARD ----- */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #12100d;
+            border-radius: var(--radius-inner);
+            overflow: hidden;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .video-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .video-hud-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-title);
+            border: 1px solid rgba(223, 204, 162, 0.6);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .dot-recording {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse-ring-danger 1.4s infinite;
+        }
+
+        /* ----- DETECTION TAGS & PILLS ----- */
+        .detections-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 600;
+            background: #f7f4ea;
+            border: 1px solid #e2dac9;
+            color: var(--text-body);
+        }
+
+        .pill-tag.compliant {
+            background: var(--safe-bg);
+            border-color: var(--safe-border);
+            color: var(--safe);
+        }
+
+        .pill-tag.violation {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger);
+            animation: pulse-ring-danger 1.6s infinite;
+        }
+
+        .pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* ----- METRIC METERS & PROGRESS BARS ----- */
+        .app-meter {
+            margin-top: 14px;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-track);
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            border: 1px solid #ded7c6;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gold-gradient);
+            border-radius: var(--radius-pill);
+            transition: width 0.4s ease, background 0.3s ease;
+        }
+
+        .meter-fill.warn {
+            background: linear-gradient(90deg, #d8b257, #e08b1a);
+        }
+
+        .meter-fill.danger {
+            background: linear-gradient(90deg, #cf222e, #f87171);
+            box-shadow: 0 0 10px var(--danger);
+        }
+
+        .meter-captions {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        /* ----- LARGE STATUS HEROES ----- */
+        .metric-display-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 0;
+            text-align: center;
+        }
+
+        .hero-value {
+            font-size: 44px;
+            font-weight: 800;
+            color: var(--text-title);
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-unit {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin: 4px 0 14px 0;
+        }
+
+        .status-pill-big {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: var(--radius-pill);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            background: var(--safe-bg);
+            color: var(--safe);
+            border: 1px solid var(--safe-border);
+            box-shadow: 0 2px 8px rgba(13, 130, 98, 0.08);
+            transition: var(--transition);
+        }
+
+        .status-pill-big.danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger-border);
+            box-shadow: 0 2px 12px var(--danger-glow);
+        }
+
+        .status-pill-big.warn {
+            background: var(--warn-bg);
+            color: var(--warn);
+            border-color: var(--warn-border);
+        }
+
+        .status-pill-big.neutral {
+            background: #f7f4ea;
+            color: var(--text-muted);
+            border-color: #ded7c6;
+        }
+
+        /* ----- ENVIRONMENTAL GRID ----- */
+        .env-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            margin-top: 14px;
+        }
+
+        /* ----- HARDWARE & ACTUATORS ----- */
+        .hardware-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .actuator-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-inner);
+            padding: 16px 20px;
+            margin-top: 12px;
+        }
+
+        .actuator-desc h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-title);
+        }
+
+        .actuator-desc p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Realistic App LED */
+        .app-led {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #cfc8b8;
+            border: 2px solid #b3a994;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+        }
+
+        .app-led.active {
+            background: #cf222e;
+            border-color: #fca5a5;
+            box-shadow: 0 0 16px #cf222e, 0 0 30px rgba(207, 34, 46, 0.5);
+            animation: pulse-ring-danger 1s infinite;
+        }
+
+        /* App Buzzer Visualizer */
+        .app-buzzer-bars {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 22px;
+        }
+
+        .sound-bar {
+            width: 4px;
+            height: 6px;
+            background: #cfc8b8;
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .app-buzzer-bars.active .sound-bar {
+            background: #cf222e;
+            animation: bar-dance 0.7s infinite alternate ease-in-out;
+        }
+
+        .app-buzzer-bars.active .sound-bar:nth-child(2) { animation-delay: 0.15s; }
+        .app-buzzer-bars.active .sound-bar:nth-child(3) { animation-delay: 0.3s; }
+        .app-buzzer-bars.active .sound-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        /* Hardware Table */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .spec-table th, .spec-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .spec-table th {
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .spec-table td {
+            color: var(--text-title);
+        }
+
+        /* ----- FOOTER ----- */
+        footer {
+            background: rgba(255, 255, 255, 0.8);
+            border-top: 1px solid var(--border-light);
+            padding: 16px 28px;
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* ----- ANIMATIONS ----- */
+        @keyframes pulse-ring-safe {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(13, 130, 98, 0.5); }
+            70% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(13, 130, 98, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(13, 130, 98, 0); }
+        }
+
+        @keyframes pulse-ring-danger {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(207, 34, 46, 0.5); }
+            70% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(207, 34, 46, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(207, 34, 46, 0); }
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% { border-color: rgba(207, 34, 46, 0.4); }
+            50% { border-color: rgba(207, 34, 46, 1); }
+        }
+
+        @keyframes bar-dance {
+            0% { height: 6px; }
+            100% { height: 22px; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ----- RESPONSIVE ADAPTATION ----- */
+        @media (max-width: 1120px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout-split { grid-template-columns: 1fr; }
+            .env-cards-grid { grid-template-columns: 1fr; }
+            .hardware-container { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 720px) {
+            header { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 16px; }
+            .header-actions { width: 100%; justify-content: space-between; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            main { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP APP HEADER -->
+    <header>
+        <div class="brand-container">
+            <div class="brand-icon">IS</div>
+            <div class="brand-text">
+                <h1>IOTA INDUSTRIAL SAFETY <span>APP</span></h1>
+                <div class="tagline">Vision PPE &bull; Gas / Smoke &bull; Microclimate Telemetry</div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div id="serial-link-badge" class="status-chip">
+                <span id="serial-dot" class="dot-pulse"></span>
+                <span id="serial-text">COM5 Connected</span>
+            </div>
+
+            <div id="global-threat" class="global-threat-pill">
+                <span>●</span>
+                <span id="global-threat-text">System Normal</span>
+            </div>
+
+            <div class="clock-badge" id="clock-display">--:--:--</div>
+        </div>
+    </header>
+
+    <!-- APP SEGMENTED CONTROL / TABS -->
+    <div class="app-tab-nav">
+        <div class="segmented-control">
+            <button class="seg-btn active" onclick="switchTab('overview')">
+                <span>🎛️ Operations Overview</span>
+                <span class="seg-badge" id="tab-badge-overview">LIVE</span>
+            </button>
+            <button class="seg-btn" onclick="switchTab('ppe')">
+                <span>🦺 PPE Compliance</span>
+                <span class="seg-badge" id="tab-badge-ppe">SAFE</span>
+            </button>
+            <button class="seg-btn" onclick="switchTab('environmental')">
+                <span>🌡️ Environmental Telemetry</span>
+                <span class="seg-badge" id="tab-badge-env">NOMINAL</span>
+            </button>
+            <button class="seg-btn" onclick="switchTab('hardware')">
+                <span>⚡ Hardware &amp; Alarms</span>
+                <span class="seg-badge" id="tab-badge-hw">STANDBY</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <main>
+
+        <!-- ============================================================ -->
+        <!-- TAB 1: OPERATIONS OVERVIEW                                   -->
+        <!-- ============================================================ -->
+        <section id="tab-overview" class="tab-content active">
+
+            <!-- KPI Row -->
+            <div class="kpi-grid">
+                <div id="kpi-ppe" class="kpi-card">
+                    <div class="kpi-top">
+                        <span>PPE Status</span>
+                        <span>YOLOv8</span>
+                    </div>
+                    <div class="kpi-number" id="overview-safety-text" style="color: var(--safe);">SAFE</div>
+                    <div class="kpi-footnote" id="overview-safety-sub">All personnel compliant</div>
+                </div>
+
+                <div id="kpi-gas" class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Gas / Smoke</span>
+                        <span>Limit: 500</span>
+                    </div>
+                    <div class="kpi-number" id="overview-gas-val">—</div>
+                    <div class="kpi-footnote" id="overview-gas-sub">Air quality nominal</div>
+                </div>
+
+                <div id="kpi-temp" class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Temperature</span>
+                        <span>Limit: 45.0 °C</span>
+                    </div>
+                    <div class="kpi-number" id="overview-temp-val">—</div>
+                    <div class="kpi-footnote" id="overview-hum-val">Humidity: —</div>
+                </div>
+
+                <div id="kpi-alarm" class="kpi-card">
+                    <div class="kpi-top">
+                        <span>Alarm State</span>
+                        <span>D5 / D6</span>
+                    </div>
+                    <div class="kpi-number" id="overview-alarm-val">STANDBY</div>
+                    <div class="kpi-footnote" id="overview-alarm-sub">Actuators inactive</div>
+                </div>
+            </div>
+
+            <!-- Split Layout -->
+            <div class="layout-split">
+                <!-- Video Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Live AI Vision Camera</h2>
+                        <span class="card-header-badge">YOLOv8 &bull; Real-time</span>
+                    </div>
+                    <div class="video-wrapper">
+                        <div class="video-hud-tag">
+                            <span class="dot-recording"></span>
+                            <span>LIVE OPERATIONAL FEED</span>
+                        </div>
+                        <img src="/video_feed" alt="Live YOLO PPE Detection Feed">
+                    </div>
+                </div>
+
+                <!-- Right Side Widgets -->
+                <div style="display: flex; flex-direction: column; gap: 22px;">
+                    <!-- Detections Widget -->
+                    <div class="card" id="overview-detections-card">
+                        <div class="card-header">
+                            <h2>Detected Equipment &amp; Personnel</h2>
+                            <span class="card-header-badge" id="detections-count-badge">0 Active</span>
+                        </div>
+                        <div id="overview-detections-list" class="detections-flow">
+                            <span style="color: var(--text-muted); font-size: 13px;">No personnel detected in frame</span>
+                        </div>
+                    </div>
+
+                    <!-- Risk Gauge Widget -->
+                    <div class="card" id="overview-env-card">
+                        <div class="card-header">
+                            <h2>Atmospheric Risk Gauge</h2>
+                            <span class="card-header-badge">Telemetry</span>
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-title); margin-bottom: 4px;">
+                                <span>Gas / Smoke Concentration</span>
+                                <span id="overview-gas-meter-val">— / 1023</span>
+                            </div>
+                            <div class="meter-track">
+                                <div id="overview-gas-meter-fill" class="meter-fill"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-title); margin-bottom: 4px;">
+                                <span>Thermal Risk Index</span>
+                                <span id="overview-temp-meter-val">— °C</span>
+                            </div>
+                            <div class="meter-track">
+                                <div id="overview-temp-meter-fill" class="meter-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 2: PPE COMPLIANCE DASHBOARD                              -->
+        <!-- ============================================================ -->
+        <section id="tab-ppe" class="tab-content">
+            <div class="layout-split">
+                <!-- Large Video Stream -->
+                <div class="card" id="ppe-video-card">
+                    <div class="card-header">
+                        <h2>Surveillance Feed</h2>
+                        <span class="card-header-badge">YOLOv8 &bull; DirectShow</span>
+                    </div>
+                    <div class="video-wrapper">
+                        <div class="video-hud-tag">
+                            <span class="dot-recording"></span>
+                            <span>INSPECTION FEED</span>
+                        </div>
+                        <img src="/video_feed" alt="PPE Detection Feed">
+                    </div>
+                </div>
+
+                <!-- Compliance Details -->
+                <div style="display: flex; flex-direction: column; gap: 22px;">
+                    <div class="card" id="ppe-status-card">
+                        <div class="card-header">
+                            <h2>Compliance Status</h2>
+                            <span class="card-header-badge">Automated</span>
+                        </div>
+                        <div class="metric-display-center">
+                            <div id="ppe-main-badge" class="status-pill-big">
+                                <span class="pill-dot"></span>
+                                <span id="ppe-badge-text">SAFE</span>
+                            </div>
+                            <p id="ppe-main-sub" style="margin-top: 12px; color: var(--text-body); font-size: 13px; font-weight: 500;">
+                                All detected personnel are wearing required safety gear.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Active Gear in Frame</h2>
+                            <span class="card-header-badge">Real-Time</span>
+                        </div>
+                        <div id="ppe-detections-detail" class="detections-flow" style="min-height: 80px;">
+                            <span style="color: var(--text-muted); font-size: 13px;">Awaiting detections...</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Safety Protocol Reference</h2>
+                            <span class="card-header-badge">Guidelines</span>
+                        </div>
+                        <ul style="font-size: 13px; color: var(--text-body); padding-left: 18px; line-height: 1.8;">
+                            <li><strong style="color: var(--safe);">Hard Hat / Helmet:</strong> Mandatory within zone.</li>
+                            <li><strong style="color: var(--safe);">Safety Vest:</strong> Mandatory high-visibility gear.</li>
+                            <li><strong style="color: var(--danger);">Non-Compliance:</strong> Triggers NodeMCU audio-visual alarm &amp; alert notification.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 3: ENVIRONMENTAL HAZARDS DASHBOARD                       -->
+        <!-- ============================================================ -->
+        <section id="tab-environmental" class="tab-content">
+            <div class="card" id="env-alert-banner" style="display: none; margin-bottom: 22px; background: var(--danger-bg); border-color: var(--danger-border);">
+                <div style="display: flex; align-items: center; gap: 12px; color: var(--danger); font-weight: 700;">
+                    <span style="font-size: 20px;">⚠️</span>
+                    <span id="env-alert-banner-text">CRITICAL ENVIRONMENTAL THRESHOLD EXCEEDED</span>
+                </div>
+            </div>
+
+            <div class="env-cards-grid">
+                <!-- MQ-2 Gas & Smoke -->
+                <div class="card" id="card-gas">
+                    <div class="card-header">
+                        <h2>Gas &amp; Smoke Detection</h2>
+                        <span class="card-header-badge">MQ-2 Sensor</span>
+                    </div>
+                    <div class="metric-display-center">
+                        <div class="hero-value" id="env-gas-value">—</div>
+                        <div class="hero-unit">RAW ADC CONCENTRATION (0 - 1023)</div>
+                        <div id="env-gas-badge" class="status-pill-big neutral">
+                            <span id="env-gas-status">Warming up...</span>
+                        </div>
+                    </div>
+                    <div class="app-meter">
+                        <div class="meter-track">
+                            <div id="env-gas-bar" class="meter-fill"></div>
+                        </div>
+                        <div class="meter-captions">
+                            <span>0 (Clean)</span>
+                            <span style="color: var(--warn); font-weight: 700;">Limit: 500</span>
+                            <span>1023 (Hazard)</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 14px; line-height: 1.6;">
+                        Monitors flammable gases (LPG, smoke particles, hydrocarbons). Baseline in clean air: 100–300.
+                    </p>
+                </div>
+
+                <!-- DHT11 Temperature -->
+                <div class="card" id="card-temp">
+                    <div class="card-header">
+                        <h2>Ambient Temperature</h2>
+                        <span class="card-header-badge">DHT11 Sensor</span>
+                    </div>
+                    <div class="metric-display-center">
+                        <div class="hero-value" id="env-temp-value">— °C</div>
+                        <div class="hero-unit">CELSIUS DEGREES</div>
+                        <div id="env-temp-badge" class="status-pill-big neutral">
+                            <span id="env-temp-status">Normal</span>
+                        </div>
+                    </div>
+                    <div class="app-meter">
+                        <div class="meter-track">
+                            <div id="env-temp-bar" class="meter-fill"></div>
+                        </div>
+                        <div class="meter-captions">
+                            <span>0 °C</span>
+                            <span style="color: var(--warn); font-weight: 700;">Limit: 45.0 °C</span>
+                            <span>60 °C</span>
+                        </div>
+                    </div>
+                    <p id="env-temp-age" style="font-size: 12px; color: var(--text-muted); margin-top: 14px; line-height: 1.6;">
+                        Sensor read latency: <span id="temp-latency">—</span>
+                    </p>
+                </div>
+
+                <!-- DHT11 Humidity -->
+                <div class="card" id="card-hum">
+                    <div class="card-header">
+                        <h2>Relative Humidity</h2>
+                        <span class="card-header-badge">DHT11 Sensor</span>
+                    </div>
+                    <div class="metric-display-center">
+                        <div class="hero-value" id="env-hum-value">— %</div>
+                        <div class="hero-unit">RELATIVE MOISTURE</div>
+                        <div id="env-hum-badge" class="status-pill-big neutral">
+                            <span id="env-hum-status">Normal</span>
+                        </div>
+                    </div>
+                    <div class="app-meter">
+                        <div class="meter-track">
+                            <div id="env-hum-bar" class="meter-fill"></div>
+                        </div>
+                        <div class="meter-captions">
+                            <span>0% (Dry)</span>
+                            <span>Optimal: 40-60%</span>
+                            <span>100% (High)</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 14px; line-height: 1.6;">
+                        Atmospheric moisture level to evaluate condensation hazards and static risks.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- TAB 4: HARDWARE & ALARMS DASHBOARD                           -->
+        <!-- ============================================================ -->
+        <section id="tab-hardware" class="tab-content">
+            <div class="hardware-container">
+                <!-- Physical Actuators Card -->
+                <div class="card" id="card-actuators">
+                    <div class="card-header">
+                        <h2>Physical Alert Actuators</h2>
+                        <span class="card-header-badge">NodeMCU V3</span>
+                    </div>
+
+                    <div class="actuator-item">
+                        <div class="actuator-desc">
+                            <h4>Visual Warning LED</h4>
+                            <p>Pin D5 &bull; 220Ω Resistor &bull; High Luminescence</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span id="led-state-text" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">OFF</span>
+                            <div id="led-bulb" class="app-led"></div>
+                        </div>
+                    </div>
+
+                    <div class="actuator-item">
+                        <div class="actuator-desc">
+                            <h4>Acoustic Alarm Buzzer</h4>
+                            <p>Pin D6 &bull; High-Decibel Industrial Alert</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span id="buzzer-state-text" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">OFF</span>
+                            <div id="buzzer-wave" class="app-buzzer-bars">
+                                <span class="sound-bar"></span>
+                                <span class="sound-bar"></span>
+                                <span class="sound-bar"></span>
+                                <span class="sound-bar"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 18px; padding: 14px; background: var(--gold-soft); border: 1px solid var(--border-gold); border-radius: var(--radius-inner); font-size: 12px; color: var(--text-title); line-height: 1.6;">
+                        <strong style="color: var(--gold-primary);">Hardware Failsafe Guarantee:</strong> The ESP8266 firmware continuously evaluates limits locally every 2 seconds. The buzzer and LED trigger even if the PC serial link is temporarily interrupted.
+                    </div>
+                </div>
+
+                <!-- Hardware Specifications Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Operational Limits &amp; Pinouts</h2>
+                        <span class="card-header-badge">ESP8266 Profile</span>
+                    </div>
+
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th>Subsystem</th>
+                                <th>Hardware Pin</th>
+                                <th>Operational Limit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Gas / Smoke (MQ-2)</strong></td>
+                                <td>A0 (Analog In)</td>
+                                <td><code>GAS_LIMIT = 500</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Temperature (DHT11)</strong></td>
+                                <td>D2 (GPIO4)</td>
+                                <td><code>TEMP_LIMIT = 45.0 °C</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Humidity (DHT11)</strong></td>
+                                <td>D2 (GPIO4)</td>
+                                <td>Informational (0-100%)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Warning LED</strong></td>
+                                <td>D5 (GPIO14)</td>
+                                <td>Active on Violation or Hazard</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Alarm Buzzer</strong></td>
+                                <td>D6 (GPIO12)</td>
+                                <td>Active on Violation or Hazard</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Serial Link</strong></td>
+                                <td>USB (COM5)</td>
+                                <td>115200 Baud, 2 s Interval</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- APP FOOTER -->
+    <footer>
+        <div>
+            IOTA Industrial Safety Control App &bull; Computer Vision &amp; Atmospheric Telemetry
+        </div>
+        <div id="footer-update-time">
+            Last Telemetry Sync: —
+        </div>
+    </footer>
+
+    <!-- INTERACTIVITY & TELEMETRY SCRIPT -->
+    <script>
+        // Segmented Tab Navigation
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+            document.querySelectorAll(".seg-btn").forEach(el => el.classList.remove("active"));
+
+            const targetSection = document.getElementById("tab-" + tabId);
+            if (targetSection) targetSection.classList.add("active");
+
+            const activeBtn = Array.from(document.querySelectorAll(".seg-btn")).find(b => b.getAttribute("onclick").includes(tabId));
+            if (activeBtn) activeBtn.classList.add("active");
+        }
+
+        // Live Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("clock-display").textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Main Telemetry Update
+        async function updateDashboard() {
+            try {
+                const response = await fetch("/status");
+                const data = await response.json();
+
+                // 1. Safety & PPE State
+                const isViolation = data.safety === "DANGER";
+                const ppeText = isViolation ? "DANGER" : "SAFE";
+                const ppeSub = isViolation ? "PPE Violation Detected — Immediate Action Required" : "All personnel compliant";
+
+                // Overview tab PPE
+                const kpiPpe = document.getElementById("kpi-ppe");
+                const overviewSafetyText = document.getElementById("overview-safety-text");
+                const overviewSafetySub = document.getElementById("overview-safety-sub");
+                overviewSafetyText.textContent = ppeText;
+                overviewSafetyText.style.color = isViolation ? "var(--danger)" : "var(--safe)";
+                overviewSafetySub.textContent = ppeSub;
+                kpiPpe.classList.toggle("alert", isViolation);
+
+                // Dedicated PPE Tab
+                const ppeMainBadge = document.getElementById("ppe-main-badge");
+                const ppeBadgeText = document.getElementById("ppe-badge-text");
+                const ppeMainSub = document.getElementById("ppe-main-sub");
+                const ppeStatusCard = document.getElementById("ppe-status-card");
+                const ppeVideoCard = document.getElementById("ppe-video-card");
+                const tabBadgePpe = document.getElementById("tab-badge-ppe");
+
+                ppeBadgeText.textContent = ppeText;
+                ppeMainBadge.classList.toggle("danger", isViolation);
+                ppeMainBadge.classList.toggle("safe", !isViolation);
+                ppeMainSub.textContent = ppeSub;
+                ppeStatusCard.classList.toggle("card-alert", isViolation);
+                ppeVideoCard.classList.toggle("card-alert", isViolation);
+
+                tabBadgePpe.textContent = isViolation ? "VIOLATION" : "SAFE";
+                tabBadgePpe.classList.toggle("danger", isViolation);
+
+                // Detections List Builder
+                const overviewDetectionsList = document.getElementById("overview-detections-list");
+                const ppeDetectionsDetail = document.getElementById("ppe-detections-detail");
+                const detectionsCountBadge = document.getElementById("detections-count-badge");
+
+                const detections = data.detections || [];
+                detectionsCountBadge.textContent = detections.length + " Active";
+
+                if (detections.length > 0) {
+                    const html = detections.map(item => {
+                        const isViol = item.startsWith("no-");
+                        return `<span class="pill-tag ${isViol ? 'violation' : 'compliant'}">
+                            <span class="pill-dot"></span>
+                            <span>${item}</span>
+                        </span>`;
+                    }).join("");
+                    overviewDetectionsList.innerHTML = html;
+                    ppeDetectionsDetail.innerHTML = html;
+                } else {
+                    const empty = `<span style="color: var(--text-muted); font-size: 13px;">No personnel or safety gear detected</span>`;
+                    overviewDetectionsList.innerHTML = empty;
+                    ppeDetectionsDetail.innerHTML = empty;
+                }
+
+                // 2. Gas / Smoke (MQ-2)
+                const gas = data.gas;
+                const gasLimit = data.gas_limit || 500;
+                const isGasHazard = gas !== null && gas > gasLimit;
+
+                const overviewGasVal = document.getElementById("overview-gas-val");
+                const overviewGasSub = document.getElementById("overview-gas-sub");
+                const kpiGas = document.getElementById("kpi-gas");
+                const overviewGasMeterFill = document.getElementById("overview-gas-meter-fill");
+                const overviewGasMeterVal = document.getElementById("overview-gas-meter-val");
+
+                overviewGasVal.textContent = gas === null ? "—" : gas;
+                overviewGasSub.textContent = gas === null ? "Sensor initializing..." : isGasHazard ? "HAZARD: Exceeds limit!" : "Air quality nominal";
+                kpiGas.classList.toggle("alert", isGasHazard);
+
+                const gasPct = gas !== null ? Math.min(Math.round((gas / 1023) * 100), 100) : 0;
+                overviewGasMeterFill.style.width = gasPct + "%";
+                overviewGasMeterFill.classList.toggle("danger", isGasHazard);
+                overviewGasMeterFill.classList.toggle("warn", !isGasHazard && gas > 300);
+                overviewGasMeterVal.textContent = (gas === null ? "—" : gas) + " / 1023";
+
+                // Environmental Tab Gas Details
+                const cardGas = document.getElementById("card-gas");
+                const envGasVal = document.getElementById("env-gas-value");
+                const envGasBadge = document.getElementById("env-gas-badge");
+                const envGasStatus = document.getElementById("env-gas-status");
+                const envGasBar = document.getElementById("env-gas-bar");
+
+                cardGas.classList.toggle("card-alert", isGasHazard);
+                envGasVal.textContent = gas === null ? "—" : gas;
+                envGasBar.style.width = gasPct + "%";
+                envGasBar.classList.toggle("danger", isGasHazard);
+                envGasBar.classList.toggle("warn", !isGasHazard && gas > 300);
+
+                if (gas === null) {
+                    envGasStatus.textContent = "Warming up...";
+                    envGasBadge.className = "status-pill-big neutral";
+                } else if (isGasHazard) {
+                    envGasStatus.textContent = "CRITICAL: Gas/Smoke Hazard!";
+                    envGasBadge.className = "status-pill-big danger";
+                } else if (gas > 300) {
+                    envGasStatus.textContent = "Elevated Concentration";
+                    envGasBadge.className = "status-pill-big warn";
+                } else {
+                    envGasStatus.textContent = "Clean Air";
+                    envGasBadge.className = "status-pill-big";
+                }
+
+                // 3. Temperature & Humidity (DHT11)
+                const temp = data.temperature;
+                const hum = data.humidity;
+                const tempLimit = data.temp_limit || 45.0;
+                const isTempHazard = temp !== null && temp > tempLimit;
+
+                const overviewTempVal = document.getElementById("overview-temp-val");
+                const overviewHumVal = document.getElementById("overview-hum-val");
+                const kpiTemp = document.getElementById("kpi-temp");
+                const overviewTempMeterFill = document.getElementById("overview-temp-meter-fill");
+                const overviewTempMeterVal = document.getElementById("overview-temp-meter-val");
+
+                overviewTempVal.textContent = temp === null ? "—" : temp.toFixed(1) + " °C";
+                overviewHumVal.textContent = hum === null ? "Humidity: —" : "Humidity: " + hum.toFixed(0) + " %";
+                kpiTemp.classList.toggle("alert", isTempHazard);
+
+                const tempPct = temp !== null ? Math.min(Math.round((temp / 60) * 100), 100) : 0;
+                overviewTempMeterFill.style.width = tempPct + "%";
+                overviewTempMeterFill.classList.toggle("danger", isTempHazard);
+                overviewTempMeterFill.classList.toggle("warn", !isTempHazard && temp > 35);
+                overviewTempMeterVal.textContent = (temp === null ? "—" : temp.toFixed(1)) + " °C";
+
+                // Environmental Tab Temp Details
+                const cardTemp = document.getElementById("card-temp");
+                const envTempVal = document.getElementById("env-temp-value");
+                const envTempBadge = document.getElementById("env-temp-badge");
+                const envTempStatus = document.getElementById("env-temp-status");
+                const envTempBar = document.getElementById("env-temp-bar");
+
+                cardTemp.classList.toggle("card-alert", isTempHazard);
+                envTempVal.textContent = temp === null ? "— °C" : temp.toFixed(1) + " °C";
+                envTempBar.style.width = tempPct + "%";
+                envTempBar.classList.toggle("danger", isTempHazard);
+                envTempBar.classList.toggle("warn", !isTempHazard && temp > 35);
+
+                if (temp === null) {
+                    envTempStatus.textContent = "Standby...";
+                    envTempBadge.className = "status-pill-big neutral";
+                } else if (isTempHazard) {
+                    envTempStatus.textContent = "OVERHEAT HAZARD!";
+                    envTempBadge.className = "status-pill-big danger";
+                } else {
+                    envTempStatus.textContent = "Nominal Temperature";
+                    envTempBadge.className = "status-pill-big";
+                }
+
+                // Humidity Details
+                const cardHum = document.getElementById("card-hum");
+                const envHumVal = document.getElementById("env-hum-value");
+                const envHumBadge = document.getElementById("env-hum-badge");
+                const envHumStatus = document.getElementById("env-hum-status");
+                const envHumBar = document.getElementById("env-hum-bar");
+
+                envHumVal.textContent = hum === null ? "— %" : hum.toFixed(0) + " %";
+                envHumBar.style.width = (hum !== null ? hum : 0) + "%";
+
+                if (hum === null) {
+                    envHumStatus.textContent = "Standby...";
+                    envHumBadge.className = "status-pill-big neutral";
+                } else if (hum > 80) {
+                    envHumStatus.textContent = "High Condensation Risk";
+                    envHumBadge.className = "status-pill-big warn";
+                } else if (hum < 20) {
+                    envHumStatus.textContent = "Low Moisture / Static Risk";
+                    envHumBadge.className = "status-pill-big warn";
+                } else {
+                    envHumStatus.textContent = "Optimal Moisture Level";
+                    envHumBadge.className = "status-pill-big";
+                }
+
+                // Temp Latency
+                const latencyEl = document.getElementById("temp-latency");
+                if (data.temp_age !== undefined && data.temp_age !== null) {
+                    latencyEl.textContent = data.temp_age.toFixed(1) + " s ago";
+                } else {
+                    latencyEl.textContent = "Awaiting reading";
+                }
+
+                // Environmental Banner & Tab Badge
+                const envAlertBanner = document.getElementById("env-alert-banner");
+                const envAlertBannerText = document.getElementById("env-alert-banner-text");
+                const tabBadgeEnv = document.getElementById("tab-badge-env");
+
+                const isEnvHazard = isGasHazard || isTempHazard;
+                if (isEnvHazard) {
+                    envAlertBanner.style.display = "block";
+                    envAlertBannerText.textContent = isGasHazard && isTempHazard
+                        ? "CRITICAL ALERT: GAS/SMOKE & HIGH TEMPERATURE DETECTED!"
+                        : isGasHazard ? "CRITICAL ALERT: GAS/SMOKE LIMIT EXCEEDED!" : "CRITICAL ALERT: OVERHEAT LIMIT EXCEEDED!";
+                    tabBadgeEnv.textContent = "HAZARD";
+                    tabBadgeEnv.className = "seg-badge danger";
+                } else {
+                    envAlertBanner.style.display = "none";
+                    tabBadgeEnv.textContent = (gas > 300 || (temp && temp > 35)) ? "ELEVATED" : "NOMINAL";
+                    tabBadgeEnv.className = "seg-badge";
+                }
+
+                // 4. Actuators & Alarms (Hardware)
+                const isAlarmActive = isViolation || isGasHazard || isTempHazard;
+                const kpiAlarm = document.getElementById("kpi-alarm");
+                const overviewAlarmVal = document.getElementById("overview-alarm-val");
+                const overviewAlarmSub = document.getElementById("overview-alarm-sub");
+                const ledBulb = document.getElementById("led-bulb");
+                const ledStateText = document.getElementById("led-state-text");
+                const buzzerWave = document.getElementById("buzzer-wave");
+                const buzzerStateText = document.getElementById("buzzer-state-text");
+                const cardActuators = document.getElementById("card-actuators");
+                const tabBadgeHw = document.getElementById("tab-badge-hw");
+
+                if (isAlarmActive) {
+                    overviewAlarmVal.textContent = "ACTIVE ALARM";
+                    overviewAlarmVal.style.color = "var(--danger)";
+                    overviewAlarmSub.textContent = "Buzzer ON &bull; LED Illuminated";
+                    kpiAlarm.classList.add("alert");
+
+                    ledBulb.classList.add("active");
+                    ledStateText.textContent = "ILLUMINATED (HIGH)";
+                    ledStateText.style.color = "var(--danger)";
+
+                    buzzerWave.classList.add("active");
+                    buzzerStateText.textContent = "SOUNDING (HIGH)";
+                    buzzerStateText.style.color = "var(--danger)";
+
+                    cardActuators.classList.add("card-alert");
+                    tabBadgeHw.textContent = "ALARM ON";
+                    tabBadgeHw.className = "seg-badge danger";
+                } else {
+                    overviewAlarmVal.textContent = "STANDBY";
+                    overviewAlarmVal.style.color = "var(--text-title)";
+                    overviewAlarmSub.textContent = "Actuators inactive";
+                    kpiAlarm.classList.remove("alert");
+
+                    ledBulb.classList.remove("active");
+                    ledStateText.textContent = "STANDBY (LOW)";
+                    ledStateText.style.color = "var(--text-muted)";
+
+                    buzzerWave.classList.remove("active");
+                    buzzerStateText.textContent = "SILENT (LOW)";
+                    buzzerStateText.style.color = "var(--text-muted)";
+
+                    cardActuators.classList.remove("card-alert");
+                    tabBadgeHw.textContent = "STANDBY";
+                    tabBadgeHw.className = "seg-badge";
+                }
+
+                // 5. Global Threat Pill & Link Indicator
+                const globalThreat = document.getElementById("global-threat");
+                const globalThreatText = document.getElementById("global-threat-text");
+                const tabBadgeOverview = document.getElementById("tab-badge-overview");
+
+                if (isAlarmActive) {
+                    globalThreat.className = "global-threat-pill danger";
+                    globalThreatText.textContent = "Critical Hazard Active";
+                    tabBadgeOverview.className = "seg-badge danger";
+                    tabBadgeOverview.textContent = "HAZARD";
+                } else {
+                    globalThreat.className = "global-threat-pill";
+                    globalThreatText.textContent = "System Normal";
+                    tabBadgeOverview.className = "seg-badge";
+                    tabBadgeOverview.textContent = "LIVE";
+                }
+
+                // Serial Link
+                const serialDot = document.getElementById("serial-dot");
+                const serialText = document.getElementById("serial-text");
+                if (data.arduino_connected === false) {
+                    serialDot.className = "dot-pulse offline";
+                    serialText.textContent = "COM5 Disconnected";
+                } else {
+                    serialDot.className = "dot-pulse";
+                    serialText.textContent = "COM5 Connected";
+                }
+
+                // Footer sync time
+                document.getElementById("footer-update-time").textContent = "Last Telemetry Sync: " + new Date().toLocaleTimeString();
+
+            } catch (err) {
+                console.error("Dashboard update error:", err);
+                const serialDot = document.getElementById("serial-dot");
+                const serialText = document.getElementById("serial-text");
+                serialDot.className = "dot-pulse offline";
+                serialText.textContent = "Server Offline";
+            }
+        }
+
+        // Start live polling every 500ms
+        updateDashboard();
+        setInterval(updateDashboard, 500);
+    </script>
+</body>
+</html>
